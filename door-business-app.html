@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>makemydoors — Order Management</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111111;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --accent: #d4a017;
+    --accent2: #f0c030;
+    --accent-bg: rgba(212,160,23,0.12);
+    --danger: #e05c45;
+    --success: #4caf80;
+    --pending: #d4a017;
+    --text: #f0f0f0;
+    --text2: #888888;
+    --text3: #444444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-make { color: #f0f0f0; }
+  .logo-my-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  .logo-my { color: #111; font-size: 13px; font-weight: 800; }
+  .logo-doors { color: #f0f0f0; }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  nav { padding: 16px 12px; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text2);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent); color: #0f0d0b; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .topbar {
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 50;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--text);
+  }
+
+  .page-title span { color: var(--accent); font-style: italic; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--accent); color: #0f0d0b; }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-danger:hover { background: var(--danger); color: white; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  .content { padding: 32px 36px; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
+  .stat-value { font-family: 'DM Mono', monospace; font-size: 28px; color: var(--text); }
+  .stat-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+  /* SEARCH BAR */
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .search-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 16px 10px 40px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--text3); }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  select:focus { border-color: var(--accent); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: var(--surface2); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-installed { background: rgba(90,158,122,0.15); color: var(--success); }
+  .badge-pending { background: rgba(200,165,58,0.15); color: var(--pending); }
+  .badge-cancelled { background: rgba(192,97,74,0.15); color: var(--danger); }
+  .badge-walkin { background: rgba(200,169,110,0.12); color: var(--accent); }
+  .badge-instagram { background: rgba(180,100,200,0.15); color: #c87de0; }
+  .badge-builder { background: rgba(80,160,220,0.15); color: #70b8e8; }
+  .badge-designer { background: rgba(80,200,180,0.15); color: #60d0b8; }
+
+  /* DOOR PILLS */
+  .door-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    color: var(--text2);
+    margin: 2px 2px 2px 0;
+    white-space: nowrap;
+  }
+
+  .door-pill .size {
+    font-family: 'DM Mono', monospace;
+    color: var(--accent);
+    font-size: 10px;
+    margin-left: 4px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent2);
+  }
+
+  .modal-body { padding: 24px 28px; }
+  .modal-footer { padding: 16px 28px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .field input, .field select, .field textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+
+  .field input:focus, .field select textarea:focus, .field textarea:focus { border-color: var(--accent); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--text3); }
+  .field textarea { resize: vertical; min-height: 70px; }
+
+  /* DOOR ENTRIES */
+  .doors-section {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+
+  .door-entry {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 80px 80px 28px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .door-entry input, .door-entry select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+  }
+
+  .door-entry input:focus, .door-entry select:focus { border-color: var(--accent); }
+  .door-entry input::placeholder { color: var(--text3); }
+
+  .remove-door {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s;
+    padding: 4px;
+    border-radius: 4px;
+  }
+
+  .remove-door:hover { color: var(--danger); }
+
+  .add-door-btn {
+    background: none;
+    border: 1px dashed var(--border);
+    color: var(--text3);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Outfit', sans-serif;
+    width: 100%;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .add-door-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .door-col-header {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 80px 80px 28px;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 0 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* SECTION DIVIDER */
+  .section-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 20px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* DETAIL PANEL */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .detail-item { }
+  .detail-item-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .detail-item-value { font-size: 14px; color: var(--text); }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--text3);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; color: var(--text2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CUSTOMER NAME LINK */
+  .cust-name {
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .cust-name:hover { color: var(--accent); }
+
+  .mono { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
+
+  /* Close btn */
+  .close-btn {
+    background: none; border: none; color: var(--text2);
+    cursor: pointer; font-size: 20px; line-height: 1;
+    transition: color 0.15s; padding: 4px;
+  }
+  .close-btn:hover { color: var(--text); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--success);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--danger); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Tab selector */
+  .tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-wordmark">
+      <span class="logo-make">make</span>
+      <span class="logo-my-wrap"><span class="logo-my">my</span></span>
+      <span class="logo-doors">doors</span>
+    </div>
+    <div class="logo-sub">Order Management</div>
+  </div>
+  <nav>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <span class="icon">◈</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('customers')">
+      <span class="icon">◉</span> Customers
+    </div>
+    <div class="nav-item" onclick="showPage('orders')">
+      <span class="icon">◧</span> Orders
+    </div>
+  </nav>
+  <div class="sidebar-footer">v1.0 · Door Business CRM</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="topbar">
+      <div class="page-title">Good day — <span id="greeting-name">Overview</span></div>
+      <button class="btn btn-primary" onclick="openAddCustomer()">＋ New Customer</button>
+    </div>
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Customers</div>
+          <div class="stat-value" id="stat-customers">0</div>
+          <div class="stat-sub">Registered clients</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value" id="stat-orders">0</div>
+          <div class="stat-sub">Door orders placed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Installed</div>
+          <div class="stat-value" id="stat-installed">0</div>
+          <div class="stat-sub">Completed orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="stat-pending">0</div>
+          <div class="stat-sub">Awaiting install</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <!-- Recent Customers -->
+        <div class="table-wrap">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-weight:600;font-size:14px;">Recent Customers</div>
+            <span onclick="showPage('customers')" style="font-size:12px;color:var(--accent);cursor:pointer;">View all →</span>
+          </div>
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Source</th><th>Location</th>
+            </tr></thead>
+            <tbody id="dash-customers"></tbody>
+          </table>
+        </div>
+        <!-- Recent Orders -->
+        <div class="table-wrap">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-weight:600;font-size:14px;">Recent Orders</div>
+            <span onclick="showPage('orders')" style="font-size:12px;color:var(--accent);cursor:pointer;">View all →</span>
+          </div>
+          <table>
+            <thead><tr>
+              <th>Customer</th><th>Doors</th><th>Status</th>
+            </tr></thead>
+            <tbody id="dash-orders"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS PAGE -->
+  <div id="page-customers" class="page">
+    <div class="topbar">
+      <div class="page-title">Customers</div>
+      <button class="btn btn-primary" onclick="openAddCustomer()">＋ New Customer</button>
+    </div>
+    <div class="content">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="customer-search" placeholder="Search by name, phone, location…" oninput="renderCustomers()">
+        </div>
+        <select id="source-filter" onchange="renderCustomers()">
+          <option value="">All Sources</option>
+          <option>Instagram</option>
+          <option>Walk-in</option>
+          <option>Builder</option>
+          <option>Designer</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Customer Name</th><th>Phone</th><th>Location</th><th>Source</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="customers-table"></tbody>
+        </table>
+        <div id="customers-empty" class="empty" style="display:none;">
+          <div class="empty-icon">🚪</div>
+          <div class="empty-title">No customers yet</div>
+          <div class="empty-sub">Add your first customer to get started</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS PAGE -->
+  <div id="page-orders" class="page">
+    <div class="topbar">
+      <div class="page-title">Door Orders</div>
+      <button class="btn btn-primary" onclick="openAddOrder()">＋ New Order</button>
+    </div>
+    <div class="content">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="order-search" placeholder="Search by customer, door type…" oninput="renderOrders()">
+        </div>
+        <select id="status-filter" onchange="renderOrders()">
+          <option value="">All Statuses</option>
+          <option>Pending</option>
+          <option>Installed</option>
+          <option>Cancelled</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Order #</th><th>Customer</th><th>Doors</th><th>Finish</th><th>Order Date</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="orders-table"></tbody>
+        </table>
+        <div id="orders-empty" class="empty" style="display:none;">
+          <div class="empty-icon">📋</div>
+          <div class="empty-title">No orders yet</div>
+          <div class="empty-sub">Add your first door order to get started</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ADD/EDIT CUSTOMER MODAL -->
+<div class="modal-overlay" id="customer-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="customer-modal-title">New Customer</div>
+      <button class="close-btn" onclick="closeModal('customer-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field form-full">
+          <label>Customer Name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Mr. Bharatbhai">
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <input type="tel" id="f-phone" placeholder="e.g. 9913711943">
+        </div>
+        <div class="field">
+          <label>Source</label>
+          <select id="f-source">
+            <option>Instagram</option>
+            <option>Walk-in</option>
+            <option>Builder</option>
+            <option>Designer</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field form-full">
+          <label>Address</label>
+          <input type="text" id="f-address" placeholder="Flat / Building address">
+        </div>
+        <div class="field form-full">
+          <label>Site Location</label>
+          <input type="text" id="f-location" placeholder="e.g. Bhadaj, S.P.Ringroad">
+        </div>
+        <div class="field form-full">
+          <label>Notes</label>
+          <textarea id="f-notes" placeholder="Any additional notes…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('customer-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="order-modal-title">New Order</div>
+      <button class="close-btn" onclick="closeModal('order-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field form-full">
+          <label>Customer *</label>
+          <select id="o-customer">
+            <option value="">— Select customer —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Door Details</div>
+
+      <div class="doors-section">
+        <div class="door-col-header">
+          <span>Door Type</span>
+          <span>Finish</span>
+          <span>Width (mm)</span>
+          <span>Height (mm)</span>
+          <span></span>
+        </div>
+        <div id="door-entries"></div>
+        <button class="add-door-btn" onclick="addDoorEntry()">＋ Add Another Door</button>
+      </div>
+
+      <div class="section-label" style="margin-top:20px;">Order Info</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Order Date</label>
+          <input type="date" id="o-order-date">
+        </div>
+        <div class="field">
+          <label>Promised Delivery</label>
+          <input type="text" id="o-delivery" placeholder="e.g. 12 days after">
+        </div>
+        <div class="field">
+          <label>Installer</label>
+          <input type="text" id="o-installer" placeholder="e.g. Nikunj">
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="o-status">
+            <option>Pending</option>
+            <option>Installed</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fitting Date</label>
+          <input type="date" id="o-fitting-date">
+        </div>
+        <div class="field"></div>
+        <div class="field form-full">
+          <label>Notes</label>
+          <textarea id="o-notes" placeholder="Any special instructions…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('order-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOrder()">Save Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW CUSTOMER DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="detail-modal-title">Customer Details</div>
+      <button class="close-btn" onclick="closeModal('detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="detail-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('detail-modal')">Close</button>
+      <button class="btn btn-primary" id="detail-edit-btn">Edit Customer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA STORE ───────────────────────────────────────────────────
+let customers = JSON.parse(localStorage.getItem('dc_customers') || '[]');
+let orders = JSON.parse(localStorage.getItem('dc_orders') || '[]');
+let nextCustomerId = parseInt(localStorage.getItem('dc_cid') || '101');
+let nextOrderId = parseInt(localStorage.getItem('dc_oid') || '1');
+
+function save() {
+  localStorage.setItem('dc_customers', JSON.stringify(customers));
+  localStorage.setItem('dc_orders', JSON.stringify(orders));
+  localStorage.setItem('dc_cid', nextCustomerId);
+  localStorage.setItem('dc_oid', nextOrderId);
+}
+
+// Pre-load demo data if empty
+if (customers.length === 0) {
+  customers = [
+    { id: 101, name: 'Mr. Bharatbhai', phone: '', address: 'A. 1001, Shreekar Elite Bhadaj', location: 'Bhadaj, S.P.Ringroad', source: 'Instagram', notes: 'Site Final' },
+    { id: 102, name: 'Nikul Bhavsar', phone: '9913711943', address: 'E. 403, Vandematram lily', location: 'Ishanpur Ahmedabad', source: 'Instagram', notes: 'Site Final' },
+    { id: 103, name: 'Uttam Kumar Dey', phone: '', address: '96, Anandvihar Bunglow', location: 'Jagatpur railway under bridge', source: 'Instagram', notes: 'Pending' },
+  ];
+  nextCustomerId = 104;
+  orders = [
+    { id: 1, customerId: 101, doors: [{ type: 'Safety door CNC 3D Cut', finish: 'Laminated', width: '925', height: '2413', qty: 1 }], orderDate: '', delivery: '12 days after', installer: 'Nikunj', fittingDate: '2026-02-17', status: 'Installed', notes: '' },
+    { id: 2, customerId: 102, doors: [{ type: 'Safety door, Main door, wall panelling', finish: 'Laminated', width: '905', height: '2245', qty: 2 }], orderDate: '2025-12-26', delivery: '15 days after', installer: 'Nikunj', fittingDate: '2026-02-02', status: 'Installed', notes: '' },
+  ];
+  nextOrderId = 3;
+  save();
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.toLowerCase().includes(name.substring(0,4))) n.classList.add('active');
+  });
+  if (name === 'customers') renderCustomers();
+  if (name === 'orders') renderOrders();
+  if (name === 'dashboard') renderDashboard();
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function getCustomer(id) { return customers.find(c => c.id === parseInt(id)); }
+function sourceBadge(s) {
+  const map = { 'Instagram': 'instagram', 'Walk-in': 'walkin', 'Builder': 'builder', 'Designer': 'designer' };
+  return `<span class="badge badge-${map[s] || 'walkin'}">${s}</span>`;
+}
+function statusBadge(s) {
+  const map = { 'Installed': 'installed', 'Pending': 'pending', 'Cancelled': 'cancelled' };
+  return `<span class="badge badge-${map[s] || 'pending'}">${s}</span>`;
+}
+function doorPills(doors) {
+  return doors.map(d => `<span class="door-pill">${d.type}<span class="size">${d.width}×${d.height}</span></span>`).join('');
+}
+function formatDate(s) {
+  if (!s) return '—';
+  try { return new Date(s).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'2-digit' }); } catch { return s; }
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────
+function renderDashboard() {
+  document.getElementById('stat-customers').textContent = customers.length;
+  document.getElementById('stat-orders').textContent = orders.length;
+  document.getElementById('stat-installed').textContent = orders.filter(o => o.status === 'Installed').length;
+  document.getElementById('stat-pending').textContent = orders.filter(o => o.status === 'Pending').length;
+
+  const dc = document.getElementById('dash-customers');
+  dc.innerHTML = customers.slice(-5).reverse().map(c => `
+    <tr>
+      <td><span class="cust-name" onclick="viewCustomer(${c.id})">${c.name}</span></td>
+      <td>${sourceBadge(c.source)}</td>
+      <td style="color:var(--text2);font-size:12px;">${c.location || '—'}</td>
+    </tr>`).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text3);padding:20px;">No customers</td></tr>';
+
+  const dr = document.getElementById('dash-orders');
+  dr.innerHTML = orders.slice(-5).reverse().map(o => {
+    const c = getCustomer(o.customerId);
+    return `<tr>
+      <td><span class="cust-name" onclick="viewCustomer(${o.customerId})">${c ? c.name : '—'}</span></td>
+      <td style="font-size:12px;color:var(--text2);">${o.doors.length} door${o.doors.length > 1 ? 's' : ''}</td>
+      <td>${statusBadge(o.status)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="3" style="text-align:center;color:var(--text3);padding:20px;">No orders</td></tr>';
+}
+
+// ── CUSTOMERS ────────────────────────────────────────────────────
+function renderCustomers() {
+  const q = (document.getElementById('customer-search').value || '').toLowerCase();
+  const src = document.getElementById('source-filter').value;
+  let list = customers.filter(c => {
+    const match = !q || c.name.toLowerCase().includes(q) || (c.phone||'').includes(q) || (c.location||'').toLowerCase().includes(q);
+    const srcMatch = !src || c.source === src;
+    return match && srcMatch;
+  });
+
+  const tbody = document.getElementById('customers-table');
+  const empty = document.getElementById('customers-empty');
+
+  if (list.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    const custOrders = (id) => orders.filter(o => o.customerId === id);
+    tbody.innerHTML = list.map(c => {
+      const cos = custOrders(c.id);
+      const status = cos.length ? (cos.some(o=>o.status==='Pending') ? 'Pending' : 'Installed') : '—';
+      return `<tr>
+        <td class="mono">#${c.id}</td>
+        <td><span class="cust-name" onclick="viewCustomer(${c.id})">${c.name}</span></td>
+        <td class="mono">${c.phone || '—'}</td>
+        <td style="font-size:13px;color:var(--text2);">${c.location || '—'}</td>
+        <td>${sourceBadge(c.source)}</td>
+        <td>${status !== '—' ? statusBadge(status) : '<span style="color:var(--text3)">—</span>'}</td>
+        <td>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="editCustomer(${c.id})">Edit</button>
+            <button class="btn btn-ghost btn-sm" onclick="openAddOrderFor(${c.id})">＋ Order</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.id})">✕</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── ORDERS ───────────────────────────────────────────────────────
+function renderOrders() {
+  const q = (document.getElementById('order-search').value || '').toLowerCase();
+  const st = document.getElementById('status-filter').value;
+  let list = orders.filter(o => {
+    const c = getCustomer(o.customerId);
+    const cname = c ? c.name.toLowerCase() : '';
+    const dtype = o.doors.map(d=>d.type).join(' ').toLowerCase();
+    const match = !q || cname.includes(q) || dtype.includes(q);
+    const stMatch = !st || o.status === st;
+    return match && stMatch;
+  });
+
+  const tbody = document.getElementById('orders-table');
+  const empty = document.getElementById('orders-empty');
+
+  if (list.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = list.map(o => {
+      const c = getCustomer(o.customerId);
+      return `<tr>
+        <td class="mono">#${String(o.id).padStart(3,'0')}</td>
+        <td><span class="cust-name" onclick="viewCustomer(${o.customerId})">${c ? c.name : 'Unknown'}</span></td>
+        <td style="max-width:280px;">${doorPills(o.doors)}</td>
+        <td style="font-size:13px;color:var(--text2);">${o.doors[0]?.finish || '—'}</td>
+        <td style="font-size:13px;color:var(--text2);">${formatDate(o.orderDate)}</td>
+        <td>${statusBadge(o.status)}</td>
+        <td>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="editOrder(${o.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteOrder(${o.id})">✕</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── CUSTOMER MODAL ───────────────────────────────────────────────
+let editingCustomerId = null;
+
+function openAddCustomer() {
+  editingCustomerId = null;
+  document.getElementById('customer-modal-title').textContent = 'New Customer';
+  ['f-name','f-phone','f-address','f-location','f-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-source').value = 'Instagram';
+  openModal('customer-modal');
+}
+
+function editCustomer(id) {
+  const c = getCustomer(id);
+  if (!c) return;
+  editingCustomerId = id;
+  document.getElementById('customer-modal-title').textContent = 'Edit Customer';
+  document.getElementById('f-name').value = c.name;
+  document.getElementById('f-phone').value = c.phone || '';
+  document.getElementById('f-address').value = c.address || '';
+  document.getElementById('f-location').value = c.location || '';
+  document.getElementById('f-source').value = c.source || 'Instagram';
+  document.getElementById('f-notes').value = c.notes || '';
+  openModal('customer-modal');
+}
+
+function saveCustomer() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { showToast('Customer name is required', true); return; }
+  const data = {
+    name,
+    phone: document.getElementById('f-phone').value.trim(),
+    address: document.getElementById('f-address').value.trim(),
+    location: document.getElementById('f-location').value.trim(),
+    source: document.getElementById('f-source').value,
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if (editingCustomerId) {
+    const idx = customers.findIndex(c => c.id === editingCustomerId);
+    customers[idx] = { ...customers[idx], ...data };
+    showToast('Customer updated!');
+  } else {
+    customers.push({ id: nextCustomerId++, ...data });
+    showToast('Customer added!');
+  }
+  save();
+  closeModal('customer-modal');
+  renderCustomers();
+  renderDashboard();
+}
+
+function deleteCustomer(id) {
+  if (!confirm('Delete this customer and all their orders?')) return;
+  customers = customers.filter(c => c.id !== id);
+  orders = orders.filter(o => o.customerId !== id);
+  save();
+  renderCustomers();
+  renderDashboard();
+  showToast('Customer deleted');
+}
+
+// ── ORDER MODAL ──────────────────────────────────────────────────
+let editingOrderId = null;
+
+function populateCustomerDropdown(selectedId) {
+  const sel = document.getElementById('o-customer');
+  sel.innerHTML = '<option value="">— Select customer —</option>' +
+    customers.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name}</option>`).join('');
+}
+
+function openAddOrder() {
+  editingOrderId = null;
+  document.getElementById('order-modal-title').textContent = 'New Order';
+  populateCustomerDropdown(null);
+  document.getElementById('o-order-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('o-delivery').value = '';
+  document.getElementById('o-installer').value = '';
+  document.getElementById('o-status').value = 'Pending';
+  document.getElementById('o-fitting-date').value = '';
+  document.getElementById('o-notes').value = '';
+  document.getElementById('door-entries').innerHTML = '';
+  addDoorEntry();
+  openModal('order-modal');
+}
+
+function openAddOrderFor(customerId) {
+  openAddOrder();
+  document.getElementById('o-customer').value = customerId;
+}
+
+function editOrder(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  editingOrderId = id;
+  document.getElementById('order-modal-title').textContent = 'Edit Order';
+  populateCustomerDropdown(o.customerId);
+  document.getElementById('o-order-date').value = o.orderDate || '';
+  document.getElementById('o-delivery').value = o.delivery || '';
+  document.getElementById('o-installer').value = o.installer || '';
+  document.getElementById('o-status').value = o.status || 'Pending';
+  document.getElementById('o-fitting-date').value = o.fittingDate || '';
+  document.getElementById('o-notes').value = o.notes || '';
+  document.getElementById('door-entries').innerHTML = '';
+  o.doors.forEach(d => addDoorEntry(d));
+  openModal('order-modal');
+}
+
+function addDoorEntry(d) {
+  const wrap = document.getElementById('door-entries');
+  const div = document.createElement('div');
+  div.className = 'door-entry';
+  div.innerHTML = `
+    <input type="text" placeholder="e.g. Safety door CNC 3D Cut" value="${d?.type||''}" class="de-type">
+    <select class="de-finish">
+      ${['Laminated','Painted','Veneer','PU Painted','Natural Wood','Other'].map(f => `<option ${d?.finish===f?'selected':''}>${f}</option>`).join('')}
+    </select>
+    <input type="number" placeholder="Width" value="${d?.width||''}" class="de-width" min="0">
+    <input type="number" placeholder="Height" value="${d?.height||''}" class="de-height" min="0">
+    <button class="remove-door" onclick="this.parentElement.remove()" title="Remove">✕</button>
+  `;
+  wrap.appendChild(div);
+}
+
+function saveOrder() {
+  const customerId = parseInt(document.getElementById('o-customer').value);
+  if (!customerId) { showToast('Please select a customer', true); return; }
+  const entries = document.querySelectorAll('.door-entry');
+  const doors = [];
+  for (const e of entries) {
+    const type = e.querySelector('.de-type').value.trim();
+    if (!type) { showToast('Door type is required', true); return; }
+    doors.push({
+      type,
+      finish: e.querySelector('.de-finish').value,
+      width: e.querySelector('.de-width').value,
+      height: e.querySelector('.de-height').value,
+    });
+  }
+  if (doors.length === 0) { showToast('Add at least one door', true); return; }
+  const data = {
+    customerId,
+    doors,
+    orderDate: document.getElementById('o-order-date').value,
+    delivery: document.getElementById('o-delivery').value,
+    installer: document.getElementById('o-installer').value.trim(),
+    fittingDate: document.getElementById('o-fitting-date').value,
+    status: document.getElementById('o-status').value,
+    notes: document.getElementById('o-notes').value.trim(),
+  };
+  if (editingOrderId) {
+    const idx = orders.findIndex(o => o.id === editingOrderId);
+    orders[idx] = { ...orders[idx], ...data };
+    showToast('Order updated!');
+  } else {
+    orders.push({ id: nextOrderId++, ...data });
+    showToast('Order saved!');
+  }
+  save();
+  closeModal('order-modal');
+  renderOrders();
+  renderDashboard();
+}
+
+function deleteOrder(id) {
+  if (!confirm('Delete this order?')) return;
+  orders = orders.filter(o => o.id !== id);
+  save();
+  renderOrders();
+  renderDashboard();
+  showToast('Order deleted');
+}
+
+// ── CUSTOMER DETAIL ──────────────────────────────────────────────
+function viewCustomer(id) {
+  const c = getCustomer(id);
+  if (!c) return;
+  const cos = orders.filter(o => o.customerId === id);
+  document.getElementById('detail-modal-title').textContent = c.name;
+  document.getElementById('detail-edit-btn').onclick = () => { closeModal('detail-modal'); editCustomer(id); };
+
+  document.getElementById('detail-modal-body').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-item-label">Customer ID</div><div class="detail-item-value mono">#${c.id}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Phone</div><div class="detail-item-value">${c.phone || '—'}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Source</div><div class="detail-item-value">${sourceBadge(c.source)}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Site Location</div><div class="detail-item-value">${c.location || '—'}</div></div>
+      <div class="detail-item" style="grid-column:1/-1"><div class="detail-item-label">Address</div><div class="detail-item-value">${c.address || '—'}</div></div>
+      ${c.notes ? `<div class="detail-item" style="grid-column:1/-1"><div class="detail-item-label">Notes</div><div class="detail-item-value">${c.notes}</div></div>` : ''}
+    </div>
+    <div class="section-label">Orders (${cos.length})</div>
+    ${cos.length === 0 ? `<div style="color:var(--text3);font-size:13px;padding:12px 0;">No orders yet. <span style="color:var(--accent);cursor:pointer;" onclick="closeModal('detail-modal');openAddOrderFor(${id})">Add one →</span></div>` :
+      cos.map(o => `
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span class="mono">Order #${String(o.id).padStart(3,'0')}</span>
+            ${statusBadge(o.status)}
+          </div>
+          <div style="margin-bottom:8px;">${doorPills(o.doors)}</div>
+          <div style="display:flex;gap:20px;font-size:12px;color:var(--text2);">
+            ${o.orderDate ? `<span>Ordered: ${formatDate(o.orderDate)}</span>` : ''}
+            ${o.delivery ? `<span>Delivery: ${o.delivery}</span>` : ''}
+            ${o.installer ? `<span>Installer: ${o.installer}</span>` : ''}
+            ${o.fittingDate ? `<span>Fitted: ${formatDate(o.fittingDate)}</span>` : ''}
+          </div>
+        </div>
+      `).join('')
+    }
+  `;
+  openModal('detail-modal');
+}
+
+// ── MODALS ───────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ── TOAST ────────────────────────────────────────────────────────
+function showToast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>
